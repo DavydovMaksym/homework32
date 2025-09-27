@@ -1,0 +1,101 @@
+#include <iostream>
+#include <fstream>
+
+class FileHandler
+{
+public:
+    virtual ~FileHandler() {}
+
+    virtual void Display(const char* path)
+    {
+        std::ifstream file(path);
+        if (!file.is_open())
+        {
+            std::cout << "Error: Cannot open file " << path << std::endl;
+            return;
+        }
+
+        char ch;
+        while (file.get(ch))
+        {
+            std::cout << ch;
+        }
+        std::cout << std::endl;
+
+        file.close();
+    }
+};
+
+class AsciiFileHandler : public FileHandler
+{
+public:
+    void Display(const char* path) override
+    {
+        std::ifstream file(path);
+        if (!file.is_open())
+        {
+            std::cout << "Error: Cannot open file " << path << std::endl;
+            return;
+        }
+
+        char ch;
+        while (file.get(ch))
+        {
+            std::cout << (int)(unsigned char)ch << " ";
+        }
+        std::cout << std::endl;
+
+        file.close();
+    }
+};
+
+void printBinary(unsigned char c)
+{
+    for (int i = 7; i >= 0; --i)
+    {
+        std::cout << ((c >> i) & 1);
+    }
+}
+
+class BinaryFileHandler : public FileHandler
+{
+public:
+    void Display(const char* path) override
+    {
+        std::ifstream file(path);
+        if (!file.is_open())
+        {
+            std::cout << "Error: Cannot open file " << path << std::endl;
+            return;
+        }
+
+        char ch;
+        while (file.get(ch))
+        {
+            printBinary((unsigned char)ch);
+            std::cout << " ";
+        }
+        std::cout << std::endl;
+
+        file.close();
+    }
+};
+
+int main()
+{
+    const char* filename = "example.txt";
+
+    std::cout << "Base:" << std::endl;
+    FileHandler baseHandler;
+    baseHandler.Display(filename);
+
+    std::cout << "\nASCII:" << std::endl;
+    AsciiFileHandler asciiHandler;
+    asciiHandler.Display(filename);
+
+    std::cout << "\nBinary codes:" << std::endl;
+    BinaryFileHandler binaryHandler;
+    binaryHandler.Display(filename);
+
+    return 0;
+}
